@@ -70,7 +70,7 @@ jobs:
       - name: Setup Rust
         uses: ./.github/actions/setup-rust
         with:
-          save-cache: false
+          save-cache: true
           restore-cache: true
           cache-namespace: yrez-release-cache
 
@@ -172,13 +172,14 @@ jobs:
               $fs.Close()
             }
             $isPe = ($mz -eq 'MZ') -and ($pe[0] -eq 0x50) -and ($pe[1] -eq 0x45) -and ($pe[2] -eq 0) -and ($pe[3] -eq 0)
-            Write-Host "$f size=$($item.Size) magic=$mz peOffset=$peOffset isPE=$isPe"
+            $len = $item.Length
+            Write-Host "$f size=$len magic=$mz peOffset=$peOffset isPE=$isPe"
             if (-not $isPe) {
               Write-Error "$f is not a valid Windows PE file"
               exit 1
             }
-            if ($item.Size -lt 1000000) {
-              Write-Error "$f is unexpectedly small ($($item.Size) bytes)"
+            if ($len -lt 1000000) {
+              Write-Error "$f is unexpectedly small ($len bytes)"
               exit 1
             }
           }
