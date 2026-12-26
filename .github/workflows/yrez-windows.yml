@@ -160,12 +160,20 @@ jobs:
           $ErrorActionPreference = 'Stop'
           foreach ($f in @('dist/YREZ-CLIENT-Setup.exe', 'dist/YREZ-CLIENT-Portable.exe')) {
             $item = Get-Item $f
-            $bytes = [System.IO.File]::ReadAllBytes($item.FullName)
-            $mz = [System.Text.Encoding]::ASCII.GetString($bytes, 0, 2)
-            $peOffset = [BitConverter]::ToInt32($bytes, 0x3C)
-            $peSig = [System.Text.Encoding]::ASCII.GetString($bytes, $peOffset, 4)
-            Write-Host "$f size=$($item.Size) magic=$mz pe@$peOffset=$($peSig)"
-            if ($mz -ne 'MZ' -or $peSig.Substring(0, 4) -ne "PE`0`0") {
+            $fs = [System.IO.File]::OpenRead($item.FullName)
+            try {
+              $br = New-Object System.IO.BinaryReader($fs)
+              $mz = [System.Text.Encoding]::ASCII.GetString($br.ReadBytes(2))
+              $fs.Position = 0x3C
+              $peOffset = $br.ReadInt32()
+              $fs.Position = $peOffset
+              $pe = $br.ReadBytes(4)
+            } finally {
+              $fs.Close()
+            }
+            $isPe = ($mz -eq 'MZ') -and ($pe[0] -eq 0x50) -and ($pe[1] -eq 0x45) -and ($pe[2] -eq 0) -and ($pe[3] -eq 0)
+            Write-Host "$f size=$($item.Size) magic=$mz peOffset=$peOffset isPE=$isPe"
+            if (-not $isPe) {
               Write-Error "$f is not a valid Windows PE file"
               exit 1
             }
@@ -174,10 +182,12 @@ jobs:
               exit 1
             }
           }
+          $lines = @()
           Get-ChildItem dist -File | Where-Object { $_.Name -ne 'SHA256SUMS.txt' } | ForEach-Object {
             $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
-            [System.IO.File]::AppendAllText("dist/SHA256SUMS.txt", "$h  $($_.Name)`n")
+            $lines += "$h  $($_.Name)"
           }
+          $lines | Set-Content -Path 'dist/SHA256SUMS.txt' -Encoding ascii
           Get-Content dist/SHA256SUMS.txt
 
       - name: (Windows) Try to launch the portable app
