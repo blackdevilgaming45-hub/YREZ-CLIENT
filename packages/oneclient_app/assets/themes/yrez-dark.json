@@ -1,0 +1,14 @@
+{
+  "name": "YREZ Client Dark",
+  "colors": {
+    "light": false,
+    "page": "#080808",
+    "page_elevated": "#101010",
+    "card": "#181818",
+    "component": "#222222",
+    "border": "#351016",
+    "text": "#FFFFFF",
+    "text_secondary": "#AAAAAA",
+    "accent": "#E50925"
+  }
+}

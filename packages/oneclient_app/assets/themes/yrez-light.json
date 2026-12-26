@@ -1,0 +1,14 @@
+{
+  "name": "YREZ Client Light",
+  "colors": {
+    "light": true,
+    "page": "#F4F4F4",
+    "page_elevated": "#FFFFFF",
+    "card": "#FFFFFF",
+    "component": "#ECECEC",
+    "border": "#E5092540",
+    "text": "#111111",
+    "text_secondary": "#5A5A5A",
+    "accent": "#E50925"
+  }
+}

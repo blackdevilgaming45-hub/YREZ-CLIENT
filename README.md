@@ -1,36 +1,108 @@
-# YREZ CLIENT
+<div align="center">
 
-YREZ CLIENT is a black-and-red themed build of the Polyfrost OneClient launcher
-(OneLauncher). It is based on upstream tag `oneclient-2.16.1`
-(commit `e738553a48b8265617bc50c0a6744237df6ef7c6`) and keeps the original
-Minecraft 1.8.9 setup, loader, mods, configs, HUD, login, downloads, updates and
-Java settings. The in-game OneConfig (Right Shift) menu keeps its own YREZ theme.
+<img src=".github/media/RepoBanner.png" alt="Repository Banner" />
 
-This repository is a modified version of https://github.com/Polyfrost/OneLauncher
-and is licensed under GPL-3.0-only, like the original. Copyright belongs to
-Polyfrost Inc. and the Polyfrost contributors. YREZ CLIENT is not an independent
-launcher and does not claim to be.
+# OneClient  |  OneLauncher
+The monorepo containing the code for OneLauncher, OneClient, and their core backend.
 
-## Branches
+OneClient is a Minecraft client featuring fully 100% open-source components, offering many packaged and pre-configured mods in one click.
 
-- `main`: this file and the build workflow.
-- `yrez-client`: the complete modified source tree. The workflow publishes it.
+</div>
 
-## Windows build
+## Installing
 
-Run the **YREZ CLIENT Windows Build** workflow (Actions tab or
-`workflow_dispatch`). It builds on `windows-latest` and uploads one artifact,
-`YREZ-CLIENT-Windows-x64`, with:
+You can install the latest release of OneClient from our website: [https://polyfrost.org/projects/oneclient](https://polyfrost.org/projects/oneclient)
+as well as our [GitHub releases](https://github.com/Polyfrost/OneLauncher/releases/latest).
 
-- `YREZ-CLIENT-Setup.exe` - NSIS installer with the app-local VC++ runtime
-- `YREZ-CLIENT-Portable.exe` - standalone app binary
-- `YREZ-CLIENT-Portable.zip` - portable folder (app binary + VC++ runtime DLLs)
-- `SHA256SUMS.txt`, `launch-test.txt`, `build-info.txt`
+| Windows (x86_64 & ARM64) | macOS (Intel & Apple Silicon) | Linux (x86_64)                                          |
+|--------------------------|-------------------------------|---------------------------------------------------------|
+| Installer 🔄      | DMG 🔄                        | AppImage 🔄                                             |
+|                  | App Bundle 🔄                 | DEB                                                     |
+|                  |                               | RPM                                                     |
+|                  |                               | *[RPM (COPR)](https://copr.fedorainfracloud.org/coprs/polyfrost/OneClient/) 🔄 |
+|                  |                               | [AUR](https://aur.archlinux.org/packages/oneclient-bin)|
+|                  |                               | Flatpak|
 
-Local build steps are the same as upstream:
+> 🔄 = Has support for autoupdating built-in
 
+<details>
+
+<summary><h3>Flatpak Installation</h3></summary>
+
+On most big distros, you can just double-click the .flatpak file to install it. You can also:
+1. First, navigate to the folder the .flatpak was downloaded in: (e.g. Downloads)
 ```
-cargo build --release --bin oneclient_app --locked
-python distribution/windows/bundle-crt.py --arch x64
-cargo packager --release --formats nsis --verbose
+cd Downloads
 ```
+2. You can then install the package: (change filename with the one you downloaded)
+```
+flatpak install ./OneClient_2.11.0_linux_x86_64.flatpak 
+```
+</details>
+<details>
+
+<summary><h3>COPR Installation</h3></summary>
+
+On supported distributions (RHEL, Fedora, etc.), you can make use of the Fedora COPR instead of using the AppImage or manually installing the RPM file.
+1. First, you have to enable the repository:
+```
+sudo dnf copr enable polyfrost/OneClient
+```
+2. You can then install the package:
+```
+sudo dnf install oneclient-bin
+```
+
+</details>
+
+## Contributing
+
+We welcome contributions! Please read our [contributing guidelines](CONTRIBUTING.md) before getting started.
+
+
+### Requirements
+
+The project targets **Rust 1.97** or later. You can install Rust via [rustup](https://rustup.rs/).
+
+
+### Building & Running
+
+```sh
+# Run the app
+cargo run -p oneclient_app
+
+# Build a release binary
+cargo build -p oneclient_app --release
+```
+
+
+### Packaging / Releasing
+
+Installers are produced with [**cargo-packager**](https://github.com/crabnebula-dev/cargo-packager)
+(the standalone bundler spun out of the Tauri bundler). Config lives in
+[`packages/oneclient_app/Cargo.toml`](./packages/oneclient_app/Cargo.toml) under
+`[package.metadata.packager]`.
+
+```sh
+cargo install cargo-packager --locked
+
+# Build the binary, then bundle it for the current OS:
+cargo build --release -p oneclient_app
+cargo packager --release -p oneclient_app --formats <targets>
+#   Windows: nsis      macOS: app,dmg      Linux: deb,appimage
+```
+
+
+### Versioning
+
+The workspace shares a single version, defined in the root [`Cargo.toml`](./Cargo.toml) under `[workspace.package]`.
+
+Versions and release notes come from [Knope](https://knope.tech) change files in [`.changeset/`](./.changeset).
+Add one per user-facing change with `knope document-change` (installed via `cargo install knope`). The
+`OneClient Release Build` workflow consumes them, bumps the version, writes [`CHANGELOG.md`](./CHANGELOG.md),
+and uses the new entry as the GitHub release body, which is what the launcher's changelog page shows.
+
+
+## Code signing
+
+This program uses free code signing provided by [SignPath.io](https://signpath.io?utm_source=foundation&utm_medium=github&utm_campaign=0install), and a certificate by the [SignPath Foundation](https://signpath.org?utm_source=foundation&utm_medium=github&utm_campaign=0install). We thank them very much to their contributions to OSS software!
